@@ -3,6 +3,7 @@ import fetchRetry from "fetch-retry";
 import packageJson from "../package.json" with { type: "json" };
 import { ZenRowsBatchClient } from "./batch/client.js";
 import { type CrawlClientConfig, ZenRowsCrawlClient } from "./crawl/client.js";
+import type { IncludeValue } from "./credits.js";
 import {
   type PreparedDomainStatus,
   checkDomain,
@@ -17,6 +18,7 @@ export * from "./batch/schedule.js";
 export * from "./batch/waiters.js";
 export * from "./batch/download.js";
 export type * from "./batch/types.js";
+export * from "./credits.js";
 export * from "./crawl/client.js";
 export { CRAWL_NOT_ENABLED_CODE, ZenRowsCrawlError } from "./crawl/errors.js";
 export type * from "./crawl/types.js";
@@ -101,6 +103,10 @@ export interface ZenRowsConfig {
   device?: string;
   original_status?: boolean;
   custom_headers?: boolean;
+  /** Extra keys to return next to the page, in one JSON object. With `"credits"`, a successful
+   * response comes back as `{ content, encoding, credits }`: read it with `parseCreditsResponse()`.
+   * Errors keep their usual body. See https://docs.zenrows.com/fetch/features/include-credits. */
+  include?: IncludeValue | IncludeValue[];
   [x: string]: unknown;
 }
 
