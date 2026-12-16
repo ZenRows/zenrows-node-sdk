@@ -68,6 +68,11 @@ export interface BatchClientConfig {
    * from `result_url` are not limited by it either.
    */
   timeout?: number;
+  /**
+   * Your integration's id, sent to the API as the `X-ZenRows-Client` header on every request,
+   * so ZenRows can count the traffic each integration sends. See `ClientConfig.client`.
+   */
+  client?: string;
 }
 
 export interface BatchTask {
@@ -202,6 +207,7 @@ export class ZenRowsBatchClient {
       config.retries,
       undefined,
       (config.timeout ?? DEFAULT_TIMEOUT_SECONDS) * 1000,
+      config.client,
     );
   }
 

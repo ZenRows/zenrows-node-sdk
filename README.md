@@ -26,6 +26,7 @@ SDK to access [Zenrows](https://www.zenrows.com/?utm_source=github&utm_medium=re
     - [Extract in a batch](#extract-in-a-batch)
   - [Crawl](#crawl)
   - [Concurrency](#concurrency)
+  - [Identifying your integration](#identifying-your-integration)
     - [An important note about Promise.allSettled() on TypeScript](#an-important-note-about-promiseallsettled-on-typescript)
 - [Examples](#examples)
 - [Contributing](#contributing)
@@ -623,6 +624,16 @@ const fulfilled = results
   )
   .map((item) => item.value.json());
 ```
+
+### Identifying your integration
+
+If you build an integration on this SDK, a framework plugin or a tool for an AI agent, set `client` to your integration's id:
+
+```javascript
+const client = new ZenRows(apiKey, { client: "vercel" });
+```
+
+Every request the client makes then carries the header `X-ZenRows-Client: vercel` to the ZenRows API: `fetch()`, `get()`, `extract()`, `post()`, `prepareDomain()`, `preparedDomainStatus()`, `client.batch` and `client.crawl`. ZenRows uses it to count the traffic each integration sends. It does not turn on `custom_headers` and the API never forwards it to the target site, so it does not change what the target sees. `ZenRowsBatchClient` and `ZenRowsCrawlClient` take `client` too, and `crawl: { client }` overrides it for `client.crawl`. Ask ZenRows for an id: the API counts only ids it knows.
 
 ## Examples
 

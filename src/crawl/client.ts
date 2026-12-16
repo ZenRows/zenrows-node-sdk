@@ -39,6 +39,11 @@ export interface CrawlClientConfig {
   retries?: number;
   /** Seconds each HTTP request may take. Default 30. Does not limit reading a `download()` body. */
   timeout?: number;
+  /**
+   * Your integration's id, sent to the API as the `X-ZenRows-Client` header on every request.
+   * Default: the `client` of the `ZenRows` instance, for `client.crawl`. See `ClientConfig.client`.
+   */
+  client?: string;
 }
 
 /** Where to send a crawl's events, and which ones. */
@@ -150,6 +155,7 @@ export class ZenRowsCrawlClient {
       config.retries,
       crawlError,
       (config.timeout ?? DEFAULT_TIMEOUT_SECONDS) * 1000,
+      config.client,
     );
   }
 
