@@ -16,6 +16,7 @@ SDK to access [Zenrows](https://www.zenrows.com/?utm_source=github&utm_medium=re
   - [Retries](#retries)
   - [Adaptive Stealth Mode](#adaptive-stealth-mode)
   - [POST Requests](#post-requests)
+  - [Credits in the response body](#credits-in-the-response-body)
   - [Extract](#extract)
     - [Preparing a domain](#preparing-a-domain)
   - [Batch](#batch)
@@ -203,6 +204,31 @@ const url = "https://httpbin.org/anything";
     */
 })();
 ```
+
+### Credits in the response body
+
+Every response reports the credits billed for the call in the `X-Request-Credits` header. To get the same number in the
+body, for example when a tool between you and Zenrows can only read the body, set `include: "credits"`. A successful
+response then comes back as one JSON object, which `parseCreditsResponse()` decodes:
+
+```javascript
+const { ZenRows, parseCreditsResponse, creditsResponseBody } = require("zenrows");
+
+(async () => {
+  const client = new ZenRows("YOUR_API_KEY");
+  const response = await client.get("https://httpbin.io/html", { include: "credits" });
+
+  // Rejects with NotCreditsResponseError for an error response.
+  const wrapped = await parseCreditsResponse(response);
+  console.log("credits:", wrapped.credits);
+
+  // Uint8Array; decodes base64 for binary bodies such as screenshots.
+  const page = creditsResponseBody(wrapped);
+})();
+```
+
+`content` is always the body the same request returns without `include`, as a string, also when that body is JSON: parse
+it yourself. Errors are not wrapped. See [Credits in the response body](https://docs.zenrows.com/fetch/features/include-credits).
 
 ### Extract
 
