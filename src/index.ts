@@ -2,6 +2,7 @@ import fastq from "fastq";
 import fetchRetry from "fetch-retry";
 import packageJson from "../package.json" with { type: "json" };
 import { ZenRowsBatchClient } from "./batch/client.js";
+import { clientHeader } from "./batch/transport.js";
 import { type CrawlClientConfig, ZenRowsCrawlClient } from "./crawl/client.js";
 import type { IncludeValue } from "./credits.js";
 import {
@@ -80,8 +81,18 @@ interface ClientConfig {
   /** No retry starts once the time since the first try plus the next wait would pass this many
    * seconds. Default 90. */
   retryBudget?: number;
-  /** Config for `client.crawl`: its own `baseURL`, `retries` and `timeout`. */
+  /** Config for `client.crawl`: its own `baseURL`, `retries`, `timeout` and `client`. */
   crawl?: CrawlClientConfig;
+  /**
+   * Your integration's id, for example `"vercel"`. Sent to the ZenRows API as the
+   * `X-ZenRows-Client` header on every request this client makes: `fetch()`, `get()`,
+   * `extract()`, `post()`, `prepareDomain()`, `preparedDomainStatus()`, `client.batch` and
+   * `client.crawl`. ZenRows uses it to count the traffic each integration sends.
+   *
+   * It does not turn on `custom_headers`, and the API never forwards it to the target site.
+   * Unset or empty, no header is sent.
+   */
+  client?: string;
 }
 export interface ZenRowsConfig {
   /** Set to "auto" to enable Adaptive Stealth Mode — Zenrows starts with the cheapest
@@ -128,8 +139,11 @@ export class ZenRows {
   constructor(apiKey: string, clientConfig: ClientConfig = {}) {
     this.apiKey = apiKey;
     this.clientConfig = clientConfig;
-    this.batch = new ZenRowsBatchClient(apiKey);
-    this.crawl = new ZenRowsCrawlClient(apiKey, clientConfig.crawl);
+    this.batch = new ZenRowsBatchClient(apiKey, { client: clientConfig.client });
+    this.crawl = new ZenRowsCrawlClient(apiKey, {
+      ...clientConfig.crawl,
+      client: clientConfig.crawl?.client ?? clientConfig.client,
+    });
     this.retry = retryOptions(clientConfig);
 
     this.queue = fastq.promise(this, this.worker, this.clientConfig.concurrency ?? 5);
@@ -260,7 +274,11 @@ export class ZenRows {
   }
 
   private preparedDomainsHeaders(): Record<string, string> {
-    return { "X-API-Key": this.apiKey, "User-Agent": `zenrows/${packageJson.version} node` };
+    return {
+      "X-API-Key": this.apiKey,
+      "User-Agent": `zenrows/${packageJson.version} node`,
+      ...clientHeader(this.clientConfig.client),
+    };
   }
 
   public post(
@@ -327,8 +345,10 @@ export class ZenRows {
       params.append("custom_headers", "true");
     }
 
+    // Only per-call headers turn on custom_headers: the client header is for the API.
     const finalHeaders = {
       "User-Agent": `zenrows/${packageJson.version} node`,
+      ...clientHeader(this.clientConfig.client),
       ...headers,
     };
 

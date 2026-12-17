@@ -65,6 +65,11 @@ async function isQuotaExceeded(response: Response): Promise<boolean> {
   }
 }
 
+/** @internal The `X-ZenRows-Client` header for `client`, or no header when it is unset or empty. */
+export function clientHeader(client: string | undefined): Record<string, string> {
+  return client ? { "X-ZenRows-Client": client } : {};
+}
+
 export interface RequestOptions {
   query?: object;
   body?: unknown;
@@ -100,6 +105,8 @@ export class BatchTransport {
     private readonly errorFactory: ErrorFactory = batchError,
     /** Milliseconds each attempt may take, body included; `requestRaw` stops at a 2xx's headers. None by default. */
     private readonly timeoutMs?: number,
+    /** Sent as `X-ZenRows-Client` on every request when set. */
+    private readonly client?: string,
   ) {}
 
   /** Send a request, parse the response, throw the factory's error on non-2xx. */
@@ -178,6 +185,7 @@ export class BatchTransport {
     const headers: Record<string, string> = {
       "X-API-Key": this.apiKey,
       "User-Agent": `zenrows/${packageJson.version} node`,
+      ...clientHeader(this.client),
       ...options.headers,
     };
     if (options.body !== undefined) {
