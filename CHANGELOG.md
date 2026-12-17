@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.8.0](https://github.com/ZenRows/zenrows-node-sdk/compare/v2.7.1...v2.8.0) (2026-12-16)
+
+
+### Features
+
+* **client:** read the credits billed for a call from the response body ([52dd179](https://github.com/ZenRows/zenrows-node-sdk/commit/52dd179f6973a221cdb4cdfe92a1d253ba3fffe5))
+
 ## [2.7.1](https://github.com/ZenRows/zenrows-node-sdk/compare/v2.7.0...v2.7.1) (2026-11-23)
 
 
